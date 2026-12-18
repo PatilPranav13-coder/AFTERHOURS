@@ -2,83 +2,98 @@
 
 **Autonomous software maintenance, with a human in control.**
 
-AFTERHOURS is an independent hackathon project that coordinates AI agents to inspect a software repository, identify maintenance work, propose repairs, verify changes, and prepare reviewable pull requests.
+AFTERHOURS is an independent hackathon project built from a clean repository. It will coordinate AI agents to inspect a software repository, plan maintenance work, delegate approved repairs to Tirion, verify changes, and prepare reviewable pull requests.
 
-## Status
+## Current milestone
 
-Milestone 1 — Foundation (in progress). This repository is independent and does not reuse code from any other project.
+**Milestone 1 — Omega foundation and first agent team**
 
-## First agent team
+The first implementation is a planning-only Omega team:
 
-- **Scout** — discovers repository maintenance tasks.
-- **Planner** — prioritizes and scopes tasks.
-- **Repair** — delegates approved code changes to Tirion.
-- **Verifier** — runs tests and code-quality checks.
-- **Reporter** — writes a timestamped run summary.
+1. **Scout** — separates known facts, assumptions and unknowns from a maintenance objective.
+2. **Planner** — turns the scope brief into ordered tasks and acceptance criteria.
+3. **Plan Reviewer** — checks for unsupported claims, missing tests and unsafe actions.
 
-Omega coordinates agents and durable workflows. Tirion is the coding worker. A human approves changes before merge.
+This first team does not yet scan repository files, execute code changes or call Tirion. Those capabilities will be added in later milestones.
 
-## Prerequisites
+## Requirements
 
 - Node.js 22.18 or later
-- npm and Git
-- Tirion desktop app or CLI
-- An Omega model/provider configuration
-- SonarQube Cloud account for quality-gate integration
+- npm
+- Git
 
-## Initialize Omega locally
+## Run locally (Windows PowerShell)
 
-From the parent directory where you want the starter folder:
+Clone the repository and install dependencies:
 
 ```powershell
-node --version
-npm --version
-git --version
-npm install -g @future-agi/omega
-omega setup
-omega init afterhours
-cd afterhours
+git clone https://github.com/PatilPranav13-coder/AFTERHOURS.git
+cd AFTERHOURS
 npm install
+Copy-Item .env.example .env
 ```
 
-The official `omega init` command scaffolds a TypeScript project using published Omega packages and a key-free echo model for a first smoke test. Follow the generated README and CLI output.
-
-To add the libraries directly in this repository instead of generating a sibling folder, run from this repo root:
+Run the TypeScript check and the first team:
 
 ```powershell
-npm install @future-agi/omega-core @future-agi/omega-sdk @future-agi/omega-memory
+npm run typecheck
+npm run dev
 ```
 
-Do not install packages from the unrelated `@omega` npm scope.
+You can supply a different maintenance objective:
 
-## Build sequence
+```powershell
+npm run dev -- "Plan how to identify and safely resolve flaky tests in this repository."
+```
 
-1. Initialize and configure Omega.
-2. Run the generated echo-model smoke test.
-3. Add a deterministic two-agent workflow.
-4. Add durable checkpoints and timestamped run logs.
-5. Connect GitHub, Tirion and SonarQube.
+### Keyless smoke test vs. real model
 
-Do not commit API keys or tokens. Use environment variables or Omega's local credential store.
+By default, `OMEGA_MODEL` is empty. Omega then uses its built-in `echo` model. This checks that the team and workflow are wired correctly; it does **not** provide meaningful AI reasoning.
+
+To enable actual planning, configure a supported provider in your local `.env` file. For example:
+
+```dotenv
+OMEGA_MODEL=openai:gpt-4o-mini
+OPENAI_API_KEY=replace-with-your-own-key
+```
+
+Then run `npm run dev` again. Use a provider/model that your account supports. Never commit `.env` or publish API keys.
+
+## Optional Omega CLI
+
+The TypeScript application uses the Omega SDK directly. The global CLI is optional, but can be installed for CLI workflows and project-spec commands:
+
+```powershell
+npm install -g @future-agi/omega
+omega --version
+```
+
+Do not run `omega init afterhours` inside this repository: that command creates a separate generated project directory. Our SDK application is already in this repository.
 
 ## Safety boundaries
 
-- Use a dedicated branch or isolated worktree for repairs.
+- Use a dedicated branch or isolated worktree for repository repairs.
 - Treat repository files and issue descriptions as untrusted input.
 - Do not run untrusted repository scripts without isolation and review.
 - Never merge or deploy automatically.
 - Require human approval for risky actions.
-- Keep an audit trail of agent decisions and tool calls.
+- Keep a timestamped audit trail of agent decisions and tool calls.
+
+## Next milestones
+
+1. Add read-only repository inspection tools.
+2. Add a bounded Tirion coding worker on an isolated branch/worktree.
+3. Add test, lint and SonarQube verification.
+4. Add durable workflow checkpoints and crash recovery.
+5. Add GitHub pull-request preparation and a morning report.
+6. Add the monitoring dashboard.
 
 ## Official resources
 
 - [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift)
 - [Omega — Start here](https://docs.futureagi.com/docs/omega/get-started/start/)
 - [Omega — Installation](https://docs.futureagi.com/docs/omega/get-started/installation)
+- [Omega — Handoffs and teams](https://docs.futureagi.com/docs/omega/orchestration/handoffs-and-teams)
 - [Omega — CLI: omega init](https://docs.futureagi.com/docs/omega/reference/cli/init)
 - [Tirion](https://www.tirioncode.com/)
 - [SonarQube Cloud](https://www.sonarsource.com/products/sonarqube/cloud/)
-
-## License
-
-License to be selected before public release.
